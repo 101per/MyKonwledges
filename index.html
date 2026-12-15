@@ -1,499 +1,171 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>我的科研知识地图</title>
-  <style>
-    :root {
-      --paper: #f5f4ec;
-      --sheet: #fffef9;
-      --ink: #202e26;
-      --muted: #58655a;
-      --line: #dedfd2;
-      --forest: #244737;
-      --green-light: #e8eee1;
-      --serif: "Noto Serif CJK SC", "Songti SC", "STSong", SimSun, serif;
-      --sans: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
-      font-family: var(--sans);
-      color: var(--ink);
-      background: var(--paper);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-padding-top: 18px; }
-    body { margin: 0; }
-    a { color: inherit; text-decoration: none; }
-    button, input { font: inherit; }
-    a:focus-visible, button:focus-visible, input:focus-visible {
-      outline: 2px solid #396f55;
-      outline-offset: 4px;
-    }
-
-    [hidden] { display: none !important; }
-    .wrap { width: min(1380px, calc(100% - 88px)); margin-inline: auto; }
-
-    .topbar { border-bottom: 1px solid var(--line); }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      min-height: 70px;
-      gap: 34px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      min-width: max-content;
-      color: var(--forest);
-      font-size: 15px;
-      font-weight: 760;
-      letter-spacing: .07em;
-    }
-
-    .brand-mark {
-      position: relative;
-      display: grid;
-      width: 33px;
-      aspect-ratio: 1;
-      place-items: center;
-      border-radius: 8px;
-      background: var(--forest);
-    }
-
-    .brand-mark i {
-      position: relative;
-      width: 14px;
-      height: 12px;
-      border-block: 1px solid #dce7d7;
-      border-left: 1px solid #dce7d7;
-      border-radius: 3px 0 0 3px;
-    }
-
-    .brand-mark i::after {
-      content: "";
-      position: absolute;
-      right: -2px;
-      top: -3px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #e1eadb;
-      box-shadow: 0 11px #e1eadb, -12px 5px #e1eadb;
-    }
-
-    .topnav { display: flex; gap: 24px; margin-left: auto; white-space: nowrap; }
-    .topnav a { font-size: 14px; color: var(--muted); padding-block: 7px; }
-    .topnav a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 5px; }
-    .search { position: relative; width: min(300px, 35vw); z-index: 5; }
-    .search-icon {
-      position: absolute;
-      left: 15px;
-      top: 13px;
-      width: 12px;
-      height: 12px;
-      border: 1.5px solid #59685c;
-      border-radius: 50%;
-      pointer-events: none;
-    }
-    .search-icon::after {
-      content: "";
-      position: absolute;
-      width: 6px;
-      height: 1.5px;
-      background: #59685c;
-      top: 9px;
-      left: 8px;
-      transform: rotate(45deg);
-    }
-
-    .search input {
-      width: 100%;
-      height: 41px;
-      padding: 0 12px 0 37px;
-      border: 1px solid #d6d9cc;
-      border-radius: 8px;
-      color: var(--ink);
-      background: #fffef9;
-      font-size: 13px;
-    }
-
-    .search input::placeholder { color: #667166; opacity: 1; }
-    .search-results {
-      position: absolute;
-      top: calc(100% + 9px);
-      right: 0;
-      width: max(100%, min(350px, 87vw));
-      max-height: min(515px, 65vh);
-      overflow: auto;
-      padding: 6px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--sheet);
-      box-shadow: 0 14px 32px #293b2921;
-    }
-
-    .search-results a {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 5px 10px;
-      padding: 10px;
-      border-radius: 7px;
-      font-size: 14px;
-    }
-
-    .search-results a:hover, .search-results a:focus-visible { background: var(--green-light); }
-    .search-results small, .search-results p { color: var(--muted); font-size: 12px; }
-    .search-results p { margin: 8px 10px; line-height: 1.7; }
-
-    .hero {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 32px;
-      padding-block: 47px 32px;
-    }
-    .hero h1 {
-      margin: 0 0 14px;
-      font: 700 clamp(39px, 4.5vw, 69px)/1.1 var(--serif);
-      letter-spacing: -.065em;
-      color: #213d2e;
-    }
-    .hero p { max-width: 670px; margin: 0; font-size: clamp(14px, 1.25vw, 17px); line-height: 1.8; color: var(--muted); }
-    .hero-links { flex: 0 0 256px; display: grid; gap: 9px; padding-bottom: 3px; }
-    .hero-link {
-      display: flex;
-      justify-content: space-between;
-      gap: 7px;
-      padding: 10px 0;
-      border-bottom: 1px solid #d9dbcf;
-      color: var(--forest);
-      font-size: 14px;
-      font-weight: 680;
-    }
-    .hero-link:hover { border-color: var(--forest); }
-    .hero-link span:last-child { font-size: 15px; }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(345px, 1fr);
-      align-items: start;
-      gap: 18px;
-    }
-    .map, .reader {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: var(--sheet);
-      box-shadow: 0 3px 10px #31352a06;
-    }
-    .map-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 9px 20px;
-      padding: 20px 22px 16px;
-      border-bottom: 1px solid var(--line);
-    }
-    .map-top h2, .index-heading h2 { margin: 0; color: var(--forest); font: 700 26px/1.15 var(--serif); letter-spacing: -.055em; }
-    .map-top p { margin: 0; font-size: 12px; color: var(--muted); }
-    .graph {
-      position: relative;
-      height: 462px;
-      overflow: hidden;
-      isolation: isolate;
-      background-color: #f9f9f1;
-      background-image: radial-gradient(circle, #c8d0bf 0.75px, transparent 1px);
-      background-size: 18px 18px;
-      background-position: center;
-    }
-    .graph canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .node {
-      --anchor-x: 21%;
-      --accent: #3f6b53;
-      position: absolute;
-      left: var(--anchor-x);
-      top: var(--anchor-y);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 7px;
-      width: min(27%, 210px);
-      min-height: 61px;
-      padding: 10px 11px;
-      border: 1px solid #d7ddcf;
-      border-left: 3px solid var(--accent);
-      border-radius: 9px;
-      transform: translate(-50%, -50%);
-      background: var(--sheet);
-      box-shadow: 0 3px 8px #334a2b0d;
-    }
-    .node.right { --anchor-x: 79%; }
-    .node:hover, .node[data-current] {
-      border-color: var(--accent);
-      background: #fff;
-      box-shadow: 0 3px 13px #354b3820;
-    }
-    .node[data-current] { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .node-copy { min-width: 0; display: grid; gap: 6px; }
-    .node-title { font-size: clamp(12px, 1.06vw, 16px); line-height: 1.25; font-weight: 760; }
-    .node-stage { color: var(--muted); font-size: 11px; line-height: 1.2; }
-    .node-arrow { color: var(--accent); font-size: 15px; }
-    .node.root {
-      --accent: var(--forest);
-      left: 50%;
-      top: 50%;
-      width: min(23%, 190px);
-      min-height: 82px;
-      padding: 15px;
-      border: 1px solid var(--forest);
-      color: #f7faef;
-      background: var(--forest);
-      text-align: left;
-      box-shadow: 0 9px 18px #243e322b;
-    }
-    .node.root:hover { background: #1f3e30; }
-    .root .node-title { font: 700 clamp(14px, 1.25vw, 21px)/1.18 var(--serif); }
-    .root .node-stage, .root .node-arrow { color: #dbe6d4; }
-    .map-note {
-      margin: 0;
-      padding: 13px 20px;
-      border-radius: 0 0 15px 15px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .reader {
-      padding: 20px 22px 22px;
-      border-top: 3px solid var(--reader-accent, var(--forest));
-      scroll-margin-top: 16px;
-    }
-    .breadcrumbs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 3px 8px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .breadcrumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    #topic-title {
-      margin: 9px 0 13px;
-      color: #203b2c;
-      font: 700 clamp(24px, 2.45vw, 34px)/1.22 var(--serif);
-      letter-spacing: -.04em;
-      overflow-wrap: anywhere;
-    }
-    #topic-title:focus { outline: none; }
-    .topic-section { margin-block: 15px 0; }
-    .topic-section p { margin: 0; color: #3c493e; font-size: 13.5px; line-height: 1.78; overflow-wrap: anywhere; }
-    .topic-section h3, .reference-links h3 { margin: 0 0 5px; color: var(--forest); font-size: 13px; font-weight: 760; }
-    .topic-section + .topic-section { padding-top: 12px; border-top: 1px solid #ebede3; }
-    .reference-links { margin-top: 15px; }
-    .topic-links { display: flex; flex-wrap: wrap; gap: 7px; }
-    .topic-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      border: 1px solid #dadecf;
-      border-radius: 6px;
-      background: #f6f8ef;
-      color: var(--forest);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .topic-links a:hover { border-color: #779582; background: var(--green-light); }
-
-    .index { margin-block: 39px 37px; }
-    .index-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 17px; }
-    .index-heading p { margin: 0; font-size: 13px; color: var(--muted); }
-    .topic-index {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .index-card {
-      min-width: 0;
-      padding: 15px 14px;
-      border: 1px solid var(--line);
-      border-top: 3px solid var(--accent);
-      border-radius: 11px;
-      background: var(--sheet);
-    }
-    .index-card h3 { margin: 0 0 9px; font-size: 16px; line-height: 1.3; }
-    .index-card h3 a { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .index-card h3 a span:last-child { color: var(--accent); }
-    .index-card ul { padding: 0; margin: 0; list-style: none; }
-    .index-card li + li { border-top: 1px solid #eef0e7; }
-    .index-card li a { display: block; padding: 7px 3px; color: #47564a; font-size: 13px; line-height: 1.5; }
-    .index-card a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
-    a[aria-current="location"]:not(.node) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-    footer { padding: 16px 0 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.65; }
-    footer p { margin: 0; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    noscript p { margin: 18px 0 0; color: var(--muted); }
-
-    @media (max-width: 1100px) {
-      .wrap { width: calc(100% - 52px); }
-      .workspace { grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr); }
-      .node { width: 29%; }
-      .node-title { font-size: 13px; }
-      .node-arrow { display: none; }
-      .node.root { padding: 10px; }
-    }
-
-    @media (max-width: 850px) {
-      .workspace { grid-template-columns: 1fr; }
-      .topic-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .node-title { font-size: 15px; }
-      .node-arrow { display: inline; }
-      .hero-links { flex-basis: 209px; }
-      .graph { height: 425px; }
-    }
-
-    @media (max-width: 600px) {
-      .wrap { width: calc(100% - 30px); }
-      .topbar-inner { min-height: unset; flex-wrap: wrap; padding-block: 12px; gap: 9px; }
-      .brand { font-size: 13px; gap: 8px; }
-      .brand-mark { width: 30px; }
-      .topnav { gap: 12px; }
-      .topnav a { font-size: 12px; }
-      .search { width: 100%; }
-      .hero { display: block; padding-block: 25px 20px; }
-      .hero h1 { font-size: clamp(32px, 9.9vw, 46px); margin-bottom: 8px; }
-      .hero p { font-size: 14px; }
-      .hero-links { display: none; }
-      .workspace { gap: 13px; }
-      .map-top, .reader { padding-inline: 15px; }
-      .map-top { padding-block: 14px 13px; }
-      .map-top h2, .index-heading h2 { font-size: 23px; }
-      .map-top p { font-size: 11px; }
-      .graph { height: 378px; }
-      .node {
-        --anchor-x: 25%;
-        top: var(--mobile-y);
-        width: 43%;
-        min-height: 53px;
-        padding: 8px;
-      }
-      .node.right { --anchor-x: 75%; }
-      .node.root { top: 11%; width: min(64%, 200px); min-height: 55px; padding: 10px 11px; z-index: 1; }
-      .root .node-title { font-size: 17px; }
-      .node-title { font-size: clamp(11px, 3.4vw, 14px); }
-      .node-stage { font-size: 10px; }
-      .node-arrow { display: none; }
-      .map-note { padding: 11px 14px; }
-      .index { margin-block: 25px; }
-      .index-heading p { font-size: 11px; }
-      .topic-index { gap: 9px; }
-      .index-card { padding: 11px 9px; }
-      .index-card h3 { font-size: 14px; }
-      .index-card li a { font-size: 12px; }
-    }
-
-    @media (max-width: 365px) {
-      .topnav { gap: 8px; }
-      .index-heading { flex-wrap: wrap; }
-      .topic-index { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的科研知识地图</title>
+<style>
+:root {
+  font-family: "Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  color: #1e2b40;
+  background: #f8fafc;
+  --stroke: #e1e6ef;
+  --muted: #65748a;
+  --shadow: 0 4px 16px #25375509,0 1px 3px #23395806;
+}
+* { box-sizing:border-box }
+body { margin:0; height:100dvh; overflow:hidden }
+button, input { color:inherit; font:inherit }
+a { color:inherit; text-decoration:none }
+button { cursor:pointer; border:0; background:transparent; display:grid; place-items:center; padding:0 }
+button:hover { background:#eef3fb }
+button:disabled { color:#a7b2c3; cursor:default }
+:focus-visible { outline:3px solid #87aeff; outline-offset:3px }
+[hidden] { display:none !important }
+svg { display:block; width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+header, .actions, .searchbox, .tools, .brand, .legend, .legend span { display:flex; align-items:center }
+header { position:fixed; top:22px; left:30px; right:30px; justify-content:space-between; pointer-events:none; z-index:4 }
+header > * { pointer-events:auto }
+.brand { gap:11px; font-size:19px; font-weight:700; letter-spacing:.03em; white-space:nowrap }
+.brand svg { width:35px; height:35px; color:#285ce3; stroke-width:1.6 }
+.actions { gap:10px; position:relative }
+.searchbox, .box { border-radius:12px; border:1px solid var(--stroke); background:#fffffffa; box-shadow:var(--shadow) }
+.searchbox { width:230px; padding:0 12px; gap:9px; height:42px; color:var(--muted) }
+.searchbox:focus-within { border-color:#92ace6 }
+.searchbox input { width:100%; min-width:0; border:0; outline:none; background:none; font-size:14px; color:#1e2b40 }
+.searchbox svg { width:17px }
+kbd { border:1px solid var(--stroke); border-radius:4px; padding:1px 6px; font:12px "Segoe UI",sans-serif; background:#f7f9fd }
+#catalogue { width:42px; height:42px; color:#465570 }
+#results { position:absolute; top:52px; right:0; width:min(370px,92vw); max-height:calc(100dvh - 120px); padding:8px; overflow:auto; overscroll-behavior:contain; box-shadow:0 14px 40px #34476b1c }
+#results a { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:7px; font-size:14px }
+#results a:hover,#results a:focus { background:#eef3ff }
+#results small { color:var(--muted); white-space:nowrap }
+#results h3, #results p { margin:12px; font-size:13px; color:var(--muted) }
+#results section + section { border-top:1px solid var(--stroke); margin-top:8px }
+#map {
+  position:fixed; inset:0; touch-action:none; user-select:none; cursor:grab;
+  background:radial-gradient(circle,#c4cfdd88 .8px,transparent 1px) center/22px 22px,
+             radial-gradient(ellipse at 50% 45%,#fff 5%,#f7f9fc 90%);
+}
+#map.drag { cursor:grabbing }
+canvas, #network { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#network { overflow:hidden }
+.node {
+  position:absolute; display:grid; justify-items:center; align-content:start;
+  transform:translate(-50%,calc(-1 * var(--radius))); pointer-events:auto;
+  color:var(--color); cursor:pointer; white-space:nowrap; outline-offset:5px; border-radius:12px;
+}
+.orb {
+  display:grid; place-items:center; height:calc(var(--radius) * 2); aspect-ratio:1;
+  background:#fff; border-radius:50%; border:1.8px solid currentColor;
+  box-shadow:0 0 0 4px var(--tint); transition:transform .17s, box-shadow .17s;
+}
+.small .orb::before { content:""; width:56%; height:56%; background:currentColor; border-radius:50% }
+.node strong {
+  display:block; margin-top:6px; padding:1px 4px 2px; border-radius:6px;
+  background:#f9fbfdf2; color:#34425a; font-weight:500; line-height:1.28;
+  font-size:var(--font); letter-spacing:.01em;
+}
+.hub .orb { border:1px solid #ffffffbb; background:linear-gradient(140deg,var(--bright),var(--color) 85%); box-shadow:0 0 0 6px var(--tint),0 6px 14px var(--shade) }
+.hub .orb svg { width:52%; height:52%; stroke:#fff; stroke-width:1.6 }
+.hub strong { font-weight:700; margin-top:10px; color:#1b2a41 }
+.main .orb { box-shadow:0 0 0 7px var(--tint),0 0 0 14px #3574ed0a,0 6px 24px var(--shade) }
+.main strong { color:#1b49a6 }
+.node.hot .orb, .node:hover .orb, .node:focus-visible .orb { transform:scale(1.13); box-shadow:0 0 0 7px var(--tint),0 5px 15px var(--shade) }
+.node.hot strong { color:var(--color); font-weight:700 }
+.node.dim { opacity:.32 }
+.legend { position:fixed; bottom:26px; left:30px; gap:21px; color:#56647b; font-size:12px; pointer-events:none }
+.legend span { gap:7px }
+.legend i { display:block; width:8px; height:8px; border-radius:50%; background:var(--color) }
+.tools { position:fixed; bottom:21px; right:30px; padding:4px; gap:2px }
+.tools button { width:34px; height:34px; border-radius:8px }
+.tools svg { width:18px; height:18px }
+#percent { min-width:48px; font-size:12px; font-variant-numeric:tabular-nums; text-align:center }
+#fit { margin-left:6px; position:relative }
+#fit::before { content:""; position:absolute; left:-5px; height:19px; border-left:1px solid var(--stroke) }
+dialog {
+  width:min(452px,96vw); max-width:none; max-height:none; height:calc(100dvh - 32px);
+  padding:0; margin:16px 16px 16px auto; border:1px solid var(--stroke);
+  border-radius:20px; box-shadow:0 12px 70px #1b355d26; color:inherit; overscroll-behavior:contain;
+}
+dialog::backdrop { background:#263b5d20 }
+dialog[open] { animation:enter .18s ease-out }
+@keyframes enter { from { transform:translateX(20px);opacity:.5 } }
+.dialoghead { display:flex; gap:9px; align-items:center; position:sticky; top:0; background:#fffffffa; padding:18px 23px; border-bottom:1px solid #ebeff5; z-index:1 }
+.dialoghead button { width:32px; height:32px; border-radius:8px }
+#close { margin-left:auto }
+#section { color:var(--color); font-size:14px; font-weight:650 }
+#detail { padding:24px 28px 36px }
+h1 { font-size:27px; line-height:1.35; margin:0 0 15px }
+#detail p { font-size:15px; line-height:1.9; margin:8px 0; color:#3e4e65; overflow-wrap:anywhere }
+#detail h2 { font-size:15px; margin:23px 0 8px }
+.links { display:flex; flex-wrap:wrap; gap:8px }
+.links a { padding:7px 10px; background:var(--tint); color:var(--color); font-size:13px; border-radius:7px }
+.links a:hover { text-decoration:underline }
+@media(max-width:850px){
+  header { left:16px; right:16px; top:14px }
+  .legend { display:none }
+  .tools { bottom:15px; right:16px }
+  .brand { font-size:16px; gap:6px }
+  .brand svg { width:29px; height:29px }
+}
+@media(max-width:600px){
+  .actions { gap:7px }
+  .searchbox { width:40px; height:40px; padding:0; justify-content:center; cursor:pointer }
+  .searchbox input { position:absolute; width:40px; height:40px; opacity:0; font-size:16px; cursor:pointer }
+  .searchbox:focus-within { position:absolute; right:49px; width:calc(100vw - 82px); gap:9px; padding:0 12px }
+  .searchbox:focus-within input { position:static; opacity:1; width:100%; cursor:text }
+  kbd { display:none }
+  dialog { height:84dvh; width:100%; margin:auto 0 0; border-radius:18px 18px 0 0 }
+  #detail { padding:20px }
+  .dialoghead { padding:12px 16px }
+  #catalogue { width:40px; height:40px }
+}
+@media(prefers-reduced-motion:reduce) { *,dialog[open] { transition:none!important; animation:none!important } }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#overview" data-topic="overview">
-        <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span>研究档案</span>
-      </a>
-      <nav class="topnav" aria-label="页面导航">
-        <a href="#knowledge-map">知识图谱</a>
-        <a href="#index">专题索引</a>
-      </nav>
-      <div class="search" role="search">
-        <label class="sr-only" for="knowledge-search">搜索知识专题</label>
-        <span class="search-icon" aria-hidden="true"></span>
-        <input id="knowledge-search" type="search" placeholder="搜索专题，如 LoRA、协方差" autocomplete="off" aria-controls="search-results">
-        <div id="search-results" class="search-results" aria-label="搜索结果" hidden></div>
-        <div id="search-status" class="sr-only" role="status"></div>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="hero">
-      <div>
-        <h1>我的科研知识地图</h1>
-        <p>以视觉与视觉语言模型为核心，梳理我在模型适配、持续学习与泛化上的研究积累。</p>
-      </div>
-      <nav class="hero-links" aria-label="研究主线入口">
-        <a class="hero-link" href="#medical" data-topic="medical"><span>医学分割与持续学习</span><span aria-hidden="true">↗</span></a>
-        <a class="hero-link" href="#robust" data-topic="robust"><span>细粒度识别与鲁棒微调</span><span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-    <div class="workspace" id="knowledge-map">
-      <section class="map" aria-labelledby="map-title">
-        <div class="map-top">
-          <h2 id="map-title">知识图谱</h2>
-          <p id="map-summary"></p>
-        </div>
-        <nav class="graph" id="graph" aria-label="可点击的研究分支树">
-          <canvas aria-hidden="true"></canvas>
-        </nav>
-        <p class="map-note">点击分支查看详细介绍，再沿子专题和相关知识继续探索。</p>
-      </section>
-      <section class="reader" id="reader" aria-labelledby="topic-title">
-        <nav class="breadcrumbs" id="breadcrumbs" aria-label="当前位置"></nav>
-        <h2 id="topic-title" tabindex="-1"></h2>
-        <article id="topic-detail"></article>
-      </section>
-    </div>
-    <noscript><p>请启用浏览器的 JavaScript，以打开知识节点和搜索专题。</p></noscript>
-    <section class="index" id="index" aria-labelledby="index-title">
-      <div class="index-heading">
-        <h2 id="index-title">专题索引</h2>
-        <p>按研究分支浏览全部专题</p>
-      </div>
-      <div class="topic-index" id="topic-index"></div>
-    </section>
-    <footer>
-      <p>梳理范围为本机可读的 2026 年 3–11 月 Codex 历史会话。各专题中的实验思路可用于设计后续对照。</p>
-    </footer>
-  </main>
-  <script>
-    
-const stages = {
-  core: '研究主线',
-  extension: '研究延伸',
-  practice: '项目与课程实践',
-  workflow: '通用研究方法',
-  reading: '文献阅读'
-};
-
+<header>
+  <a class="brand" href="#overview" data-icon="logo">科研知识地图</a>
+  <div class="actions">
+    <label class="searchbox" data-icon="search">
+      <input type="search" placeholder="搜索知识点" aria-label="搜索知识点" autocomplete="off" aria-controls="results"><kbd>/</kbd>
+    </label>
+    <button id="catalogue" class="box" title="全部专题" aria-label="全部专题" aria-controls="results" data-icon="list"></button>
+    <nav id="results" class="box" aria-label="知识点列表" hidden></nav>
+  </div>
+</header>
+<main id="map" aria-label="科研知识关系网">
+  <canvas aria-hidden="true"></canvas>
+  <nav id="network" aria-label="知识节点"></nav>
+</main>
+<div class="legend" aria-hidden="true"></div>
+<div class="tools box">
+  <button id="minus" title="缩小" aria-label="缩小" data-icon="minus"></button>
+  <output id="percent">100%</output>
+  <button id="plus" title="放大" aria-label="放大" data-icon="plus"></button>
+  <button id="fit" title="恢复全图" aria-label="恢复全图" data-icon="fit"></button>
+</div>
+<dialog aria-labelledby="title">
+  <div class="dialoghead">
+    <button id="back" data-icon="back" aria-label="上一知识点" title="上一知识点"></button>
+    <span id="section"></span>
+    <button id="close" data-icon="close" title="返回全图" aria-label="返回全图" autofocus></button>
+  </div>
+  <article id="detail"></article>
+</dialog>
+<script>
 function leaf(id, title, keywords, concept, evidence, experiment, related) {
   return { id, title, keywords, concept, evidence, experiment, related };
 }
 
 const groups = [
   {
-    id: 'medical', title: '医学图像分割', label: '医学图像分割', stage: 'core', color: '#3f6b53',
+    id: 'medical', title: '医学图像分割', label: '医学图像分割', color: '#3f6b53',
     keywords: 'MedSeg PixelLM LLaVA MedCLIPSeg BUSI 医学视觉语言',
     concept: '医学图像分割预测每个像素或体素的解剖结构与病灶归属。图文分割进一步用提示词指定目标，因此需要同时处理医学视觉表征、图文对齐和掩码解码。',
-    evidence: '我先验证 PixelLM-7B 在 BUSI 等数据集上的基础分割能力，再探索将 SAME 融入 LLaVA、MedCLIPSeg 和 PixelLM。后来把多数据集任务序列、零样本评测和论文中的方法描述串在一起。',
-    experiment: '固定数据划分、图像预处理和提示词，先测单任务上限，再对照顺序训练模型和官方预训练模型。分别报告已见任务和未见数据集的结果。',
+    evidence: '我从 BUSI 单任务验证开始，逐步构建了 20 个任务的顺序学习实验，比较 PixelLM 的不同适配位置，并用外部数据评测泛化。近期的工作转向跨医院持续分割与稀缺标注场景。',
+    experiment: '固定数据划分、图像预处理和提示词，先测单任务基线，再对照顺序训练模型和官方预训练模型。分别报告已见任务和未见数据集的结果。',
     related: ['continual', 'transfer', 'zero-shot'],
     children: [
       leaf('vision-language', '视觉语言分割架构', 'VLM LLaVA PixelLM MedCLIPSeg CLIP segmentation token 掩码',
@@ -524,14 +196,14 @@ const groups = [
     ]
   },
   {
-    id: 'continual', title: '持续学习', label: '持续学习', stage: 'core', color: '#35647a',
+    id: 'continual', title: '持续学习', label: '持续学习', color: '#35647a',
     keywords: 'continual learning sequential catastrophic forgetting SAME DyMoE',
     concept: '持续学习把训练拆成按时间到达的任务。模型需要随新任务更新，又要维持旧任务能力，评估重点是稳定性、可塑性及两者的权衡。',
     evidence: '我从 SAME 的路由和子空间保护出发，尝试将其用到医学图像分割，并进一步探索按任务变化动态增加专家。在实验上用普通 LoRA 的顺序学习作为重要对照。',
     experiment: '为每个训练阶段保存检查点，用同一套旧任务、新任务及未见数据来逐阶段评测。结合参数增长和推理开销判断方法的实际收益。',
     related: ['medical', 'federated', 'transfer'],
     children: [
-      leaf('forgetting', '灾难性遗忘与任务序列', 'forgetting S stability plasticity 顺序学习 任务顺序',
+      leaf('forgetting', '灾难性遗忘与任务序列', 'forgetting stability plasticity 顺序学习 任务顺序',
         '新任务更新可能覆盖对旧任务有用的参数或表示。任务序列的类、域和任务边界决定了遗忘发生的位置，也决定训练时可使用哪些信息。',
         '我从多个医学分割数据集构造任务序列，先验证单任务能力，再把普通 LoRA 和后续机制放到同一顺序训练协议下比较。',
         '报告每个阶段对各任务的性能、最终平均性能和旧任务从最佳阶段到末阶段的下降。把任务顺序列为复现实验的一部分。',
@@ -554,7 +226,7 @@ const groups = [
     ]
   },
   {
-    id: 'robust', title: '鲁棒细粒度识别', label: '鲁棒细粒度识别', stage: 'core', color: '#a45a40',
+    id: 'robust', title: '细粒度识别与鲁棒微调', label: '鲁棒细粒度识别', color: '#a45a40',
     keywords: 'AIC CLIP ViT-B/32 noisy labels fine-grained classification',
     concept: '细粒度识别依赖同一大类中的局部差异。遇到错误标签和长尾类别时，模型既需要保留判别细节，也需要减少对错误监督和头部频率的过度依赖。',
     evidence: '我围绕 AIC 赛题迭代 CLIP ViT-B/32，持续比较不同微调方式、空间监督、可靠样本、对比学习与分类器校准，并用实际评测结果决定后续实验。',
@@ -609,9 +281,9 @@ const groups = [
     ]
   },
   {
-    id: 'vision', title: '视觉任务实践', label: '视觉任务实践', stage: 'practice', color: '#765f90',
+    id: 'vision', title: '计算机视觉任务与表征', label: '视觉任务实践', stage: 'practice', color: '#765f90',
     keywords: 'ReID EV-UAV detection UAV segmentation remote sensing',
-    concept: '重识别、事件流检测和航拍分割分别预测身份、事件归属和像素语义。我在这些项目里反复用到局部特征、多尺度表示、迁移和公开基线。',
+    concept: '检测寻找目标，分割刻画边界，跟踪维持身份，重识别则比较两次观测。我在这些项目里反复用到局部特征、多尺度表示、迁移和公开基线。',
     evidence: '我做过篮球场景球员重识别、EV-UAV 事件相机运动小目标挑战，以及无人机图像分割方案的构建和复现。',
     experiment: '以任务原始评测协议为起点，确认输出单位与指标。逐项引入局部建模、特征融合或预训练权重，查看哪类样本真正受益。',
     related: ['robust', 'transfer', 'ablation'],
@@ -634,7 +306,7 @@ const groups = [
     ]
   },
   {
-    id: 'applied', title: '科学计算与建模', label: '科学计算与建模', stage: 'practice', color: '#60715a',
+    id: 'applied', title: '模型效率与交叉方向', label: '科学计算与建模', stage: 'practice', color: '#60715a',
     keywords: 'Pangu Weather 气象 建模 CUMCM GAN diffusion 生成',
     concept: '这些项目横跨网格场预测、受约束的决策优化和生成模型探索。共通能力是定义可计算的目标，并用对照和实测检验取舍。',
     evidence: '我参与过盘古气象轻量化蒸馏、数学建模竞赛，以及以 GAN、扩散与分布泛化为对象的近期课程探索。',
@@ -714,293 +386,587 @@ const groups = [
     ]
   }
 ];
-
 const overview = {
-  id: 'overview', title: '视觉与视觉语言模型', label: '视觉与视觉语言', stage: 'overview',
-  concept: '我的研究主线是预训练视觉与视觉语言模型在任务、数据域和监督质量变化时的适配。最深入的案例是医学图像分割的持续学习，以及噪声标签和长尾条件下的细粒度识别。',
-  evidence: '我在医学项目中追踪过遗忘、专家路由和共享分割头，在 AIC 项目中比较过局部视觉表征、可靠监督和微调方式，并围绕多组医学数据设计了迁移实验。',
-  experiment: '从自己最熟悉的任务进入，再沿相关专题查看共用方法。例如从医学分割进入持续学习，再查协方差与路由保护、评测矩阵和联邦持续学习。',
-  related: ['medical', 'continual', 'robust', 'transfer']
+  id:'overview', title:'我的科研知识地图',
+  concept:'我围绕医学图像分割研究一个问题。当模型依次接触不同医院、目标和标注规模的数据时，怎样学到新的分割能力，同时保留已有能力？',
+  evidence:'在医学分割中，我关注图文对齐、解码和持续适配。在细粒度分类中，我研究噪声标签和长尾分布。重识别、事件流分割和气象蒸馏让我接触到身份匹配、时序信息和推理效率。',
+  experiment:'从医学图像分割出发，沿跨医院持续分割进入持续学习，或沿目标分割进入检测与跟踪。图中的实线连接主要专题，虚线表示跨专题联系。右上角的目录收录全部学习笔记专题。',
+  related:['medical','continual','robust','vision','efficiency','transfer','workflow','federated','applied']
 };
 
-  </script>
-  <script>
-    const graph = document.querySelector('#graph');
-    const canvas = graph.querySelector('canvas');
-    const drawing = canvas.getContext('2d');
-    const reader = document.querySelector('#reader');
-    const title = document.querySelector('#topic-title');
-    const detail = document.querySelector('#topic-detail');
-    const breadcrumbs = document.querySelector('#breadcrumbs');
-    const index = document.querySelector('#topic-index');
-    const search = document.querySelector('#knowledge-search');
-    const results = document.querySelector('#search-results');
-    const searchStatus = document.querySelector('#search-status');
-    const mobile = matchMedia('(max-width: 600px)');
-    const topics = new Map([[overview.id, overview]]);
-    const nodes = new Map();
-    let current = overview;
+// 补充资料按原有专题归档，保留既有链接。
+function add(parent, id, title, keywords, concept, evidence, experiment, related) {
+  groups.find(group => group.id === parent).children.push(
+    leaf(id, title, keywords, concept, evidence, experiment, related)
+  );
+}
 
+add('medical', 'cross-site', '跨医院持续分割', '医院 跨机构 顺序迁移 continual learning 医学图像',
+  '医院依次接收模型权重，用本站数据更新后再传给下一站。即使分割目标相同，成像设备、患者构成和标注口径也会变化。历史站点的性能可能随新站点的更新而下降。',
+  '我近期关注的是数据留在各机构、权重按顺序传递的设定。其中一些站点只有少量标注，其他站点可以有较充分的监督。这个设定与多客户端反复聚合的联邦学习有不同的通信流程。',
+  '设 A → B → C 为训练顺序。在各站本地评测每一版模型，逐站汇总 Dice。再调换稀有任务出现的顺序，区分数据量影响和任务次序影响。',
+  ['continual','few-shot','domain-shift','eval-matrix','federated']);
+add('medical', 'few-shot', '少样本医学分割', 'few shot 样本效率 小样本 低标注',
+  '少量标注时，模型容易记住单个病例的形态或成像特征。冻结大部分预训练参数并限制可训练容量，是控制这种风险的一条路线。',
+  '近期实验设想中，我用不同标注比例模拟数据稀缺，比较普通监督微调与引入工具辅助的训练。彩色图像和灰度图像可以用来观察处理方式对不同模态的影响。',
+  '将 10%、30%、50% 设为嵌套训练子集，固定测试病例并重复抽样。分别比较各比例下的均值、波动和每次更新耗时。比例实验要同时记录真实病例数。',
+  ['cross-site','tool-policy','medclipseg','peft']);
+add('medical', 'tool-policy', '视觉工具与在线蒸馏', 'Harness GAZE VLM CPD on-policy rollout SFT 工具辅助 反事实偏好蒸馏',
+  '上游视觉语言模型决定是否调用裁剪、放大或亮度调整等工具，下游分割模型预测掩码。对同一输入保留原始和处理后的两次预测，才能比较一次操作的影响。',
+  '我正在探索工具选择与分割模型协同更新。分割由 MedCLIPSeg 完成。工具策略如何获得监督、哪些修复能够形成偏好样本，仍属于研究设想。',
+  '保持起点和模型版本相同，先将裁剪后的预测映射回原图坐标，再与真值比较。统计净增益、受损比例和额外时延，单独评估推理时无需真值的选择策略。',
+  ['few-shot','medclipseg','distillation','seg-metrics']);
+add('medical', 'medclipseg', 'MedCLIPSeg 与概率适配', 'PVL Adapter 概率 K V KV 跨模态 医学分割 不确定性',
+  '图文编码器提取局部图像特征和文本语义。概率适配用分布描述跨模态交互中的不确定性，让同一病灶描述能够对应多种视觉表现。解码器最终给出目标的像素掩码。',
+  '我的阅读笔记追踪了适配器中 Key 和 Value 的概率建模。后来我把 MedCLIPSeg 用作多数据集联合训练及少样本研究的基线，也考虑过将不确定性建模迁移到含噪识别。',
+  '固定图文编码器和训练样本，对照确定性适配和概率适配，并检查提示改写、模糊边界和小病灶对结果的影响。',
+  ['vision-language','few-shot','medical-prompts','noise-labels','joint-training']);
+add('medical', 'pixellm', 'PixelLM 的掩码解码', 'PixelLM LLaVA 分割 token 多尺度 hypernetwork BUSI',
+  '多模态语言模型产生与目标有关的分割标记表示，解码器结合这些表示和视觉特征恢复像素掩码。语言端的目标语义与解码端的空间细节共同影响结果。',
+  '从 BUSI 单任务验证推进到多任务顺序学习时，我分别追问了语言侧 Q/V 适配、分割头参数占比，以及不同尺度特征和掩码生成模块的分工。',
+  '从同一权重出发，分别更新语言侧、分割头和两者。对旧任务缓存同一组输入，检查分割标记变化和解码后掩码变化是否一致。',
+  ['seg-head','vision-language','continual','dynamic-experts']);
+add('medical', 'svd', '医学提示词与 SVD 子空间', 'SVD prompt 文本嵌入 奇异值 语义 投影',
+  '将每条提示的文本嵌入堆成矩阵 X，分解为 UΣVᵀ。前 r 个右奇异向量张成主要特征方向。新向量 x 投影后的能量占比 ‖Vᵣᵀx‖² / ‖x‖² 可以描述它与该子空间的重合程度。',
+  '我在笔记里按息肉、乳腺超声病灶、脑部 MRI 肿瘤和皮肤病灶组织提示词，关注清洗、去重和分组后各语义子空间的差别。',
+  '用训练集提示词构建子空间，留出同义改写和跨病灶描述做检验。比较不同秩与是否中心化的影响，防止把固定模板识别成病灶语义。',
+  ['medical-prompts','route-protection','orthogonal','clip']);
+add('medical', 'lemon', '手术影像与医学基础模型', 'LEMON LemonFM surgery 视频 数据策展',
+  '手术视频中相邻帧高度相似，视频时长和有效样本多样性可能相差很大。数据筛选、表征预训练与下游视频任务需要分别检验。',
+  '我在 LEMON 阅读笔记中整理了开放手术数据稀缺的问题，以及数据策展、基础模型蒸馏和视频分类头之间的关系。',
+  '按手术病例划分数据，比较均匀抽帧和去重筛选，用相同分类头检查视觉表示能否跨手术场景迁移。',
+  ['distillation','data-protocol','domain-shift']);
+add('continual', 'orthogonal', '低秩更新与正交保护', 'OPLoRA HydraLoRA BranchLoRA LoRA-GA SVD 正交',
+  '普通 LoRA 将更新写成 ΔW = BA。若希望保留旧权重的重要奇异方向，可以在左右两侧约束更新，使 ΔW Vᵣ 和 Uᵣᵀ ΔW 接近零。保护方向越多，可用更新空间越小。',
+  '我的 OPLoRA 笔记追问了如何同时保护左右奇异向量。另一组笔记则把 LoRA-GA 的梯度对齐、多分支 LoRA 和路由式专家放在一起比较。',
+  '在可训练秩一致时对照普通、单侧和双侧投影更新。记录旧任务损失、适配速度和主方向上的更新范数。',
+  ['peft','svd','route-protection','dynamic-experts']);
+add('vision', 'segmentation', '目标分割', 'segmentation 语义 实例 全景 掩码 mask',
+  '语义分割给每个像素分配类别，实例分割还要分开同类中的不同个体。提示分割允许使用点、框或文字指定目标。它们对同一张图可能要求完全不同的答案。',
+  '我的实践覆盖医学病灶掩码、航拍多尺度分割和事件流中的前景标注。它们共享空间定位问题，预测单位分别落在像素、区域或事件上。',
+  '先明确标签单位和提示来源。例如两枚相邻病灶合成一个前景区时，语义 Dice 可能较高，实例级匹配却会暴露漏分问题。',
+  ['medical','sam','seg-metrics','aerial-seg','event-vision','detection']);
+add('vision', 'sam', 'SAM 与提示分割', 'Segment Anything 点框 mask prompt encoder decoder',
+  '图像编码器提供空间特征，提示编码器把点、框或已有掩码表示成条件，掩码解码器再结合二者生成候选区域。同一点击可能对应多个粒度的目标。',
+  '我的 SAM 学习记录从三个模块入手，梳理点、框和掩码如何控制分割，也把提示式分割与医学图文模型放在一起理解。',
+  '在同一病例上分别提供单点、边界框和文本提示。记录提示的人工成本及其来源，单列使用真值框得到的条件结果。',
+  ['segmentation','vision-language','seg-head','zero-shot']);
+add('vision', 'detection', '目标检测', 'object detection FPN Faster R-CNN DETR YOLO AP IoU NMS',
+  '检测器同时预测目标位置和类别。密集检测从许多空间位置产生候选，集合预测则用一组查询表示候选目标。训练中的正样本分配决定哪些输出负责哪个对象。',
+  '我的学习记录覆盖从 CNN 检测器到 Transformer 检测器的演进，重点是查询、匹配、可变形采样，以及开放词汇如何改变类别表示。',
+  '固定输入尺度，分别检查小目标召回、定位误差、重复预测和推理延迟。接入跟踪器后，还需要观察短时间漏检造成的轨迹中断。',
+  ['detr','deformable','realtime','open-vocab','tracking','event-vision']);
+add('vision', 'detr', 'DETR 与集合匹配', 'Hungarian 匈牙利匹配 DINO query object 去噪',
+  'DETR 让一组目标查询输出类别与边界框。在训练时，二分图匹配依据分类和定位代价为真值分配预测，未匹配的查询学习无目标类别。',
+  '我从目标查询和一对一匹配读到检测 DINO 的去噪训练，并在笔记中区分了检测 DINO 和学习视觉表征的 DINOv2。',
+  '跟踪一张图的查询和匹配结果，分别检查缺失目标、重复框和类别混淆。比较去噪训练前后的早期收敛速度。',
+  ['detection','deformable','open-vocab','backbones']);
+add('vision', 'deformable', 'Deformable DETR', 'deformable attention 可变形注意力 reference point offset 多尺度 采样',
+  '查询在参考位置附近预测一组采样偏移和权重。各注意力头从多尺度特征图中插值取样，再做加权汇总。参考点给出基准，偏移量决定最终采样位置。',
+  '我专门在笔记里纠正过参考点和采样点的混淆，并分别梳理编码器的空间位置与解码器目标查询如何确定参考位置。',
+  '可视化每个尺度上的参考位置、采样点和注意力权重，核对归一化坐标与不同特征图尺寸的换算。',
+  ['detr','aerial-seg','reid','detection']);
+add('vision', 'realtime', 'YOLO 与 RT-DETR', '实时检测 YOLOv12 NMS RT-DETR 延迟',
+  '实时检测要同时考虑特征提取、候选生成和结果筛选的成本。典型 YOLO 系列采用密集预测，RT-DETR 将实时性与查询式集合预测结合。',
+  '我在实时检测学习笔记中并列讨论过 YOLO 和 RT-DETR。它们和气象模型轻量化项目共同涉及精度与速度的取舍。',
+  '对齐硬件、输入尺寸、精度模式和批大小，预热后分别测模型前向和端到端延迟，并对照小目标召回。',
+  ['detection','detr','efficiency']);
+add('vision', 'open-vocab', '开放词汇与文本定位', 'Grounding DINO CLIP open vocabulary 开放世界',
+  '开放词汇检测用文本表示查询目标，使检测类别可以由描述指定。视觉区域和文本短语的对应关系决定了定位是否准确。',
+  '我从 CLIP 的共享嵌入空间继续读到 Grounding DINO，并在 VALSE 笔记里记录了开放世界检测问题。',
+  '固定图像，替换类名、同义词和属性短语，分别记录框定位与文本匹配的变化。将未见类和已见类分开统计。',
+  ['clip','detection','medical-prompts','zero-shot']);
+add('vision', 'tracking', '目标跟踪', 'tracking 多目标跟踪 MOT 数据关联 轨迹 IDF1 HOTA',
+  '跟踪需要把不同时间的观测连接成同一目标的轨迹。多目标跟踪可以用运动预测缩小候选范围，再结合检测框重叠和外观距离决定匹配。',
+  '这个方向承接我做过的球员重识别和事件相机小目标分割。前者提供外观相似度，后者提供时间信息。完整的跨帧关联评测是从这两项工作延伸出的学习内容。',
+  '选取交叉和遮挡片段，固定检测结果，比较仅用运动和加入外观后的身份切换次数。结合 IDF1 或 HOTA 检查轨迹一致性。',
+  ['association','reid','detection','event-vision']);
+add('vision', 'association', '轨迹关联与遮挡恢复', 'MOT 时序 运动模型 identity switch 匈牙利匹配',
+  '关联代价可以同时考虑预测位置与当前框的重叠、外观特征距离和时间间隔。短时丢失后保留轨迹状态，能为目标重新出现时的身份恢复提供线索。',
+  '篮球场景中，两名球员交叉时可能穿着相似球衣。重识别特征提供身份线索，运动约束帮助排除几何上不合理的匹配。',
+  '把连续漏检和身份互换分开统计。对同一段视频改变允许的最大丢失帧数，检查误接与轨迹碎片之间的权衡。',
+  ['tracking','reid','detr']);
+add('vision', 'backbones', '视觉骨干与预训练', 'CNN Transformer ViT Swin MAE DeiT DINOv2 OverLock patch',
+  'CNN 逐层聚合局部邻域。ViT 将图像块转换成序列并计算注意力，Swin 在窗口内建模，再通过移动窗口和层级下采样扩大信息交换范围。',
+  '我学习过 CNN 的演进、ViT、Swin、DeiT、MAE 和 DINOv2，也从 OverLock 笔记关注到高层语义如何指导局部视觉特征。',
+  '给不同预训练骨干接同一个轻量解码器，比较冻结特征与微调结果。检查逐层输出的空间分辨率和细节保留情况。',
+  ['clip','detr','aerial-seg','peft']);
+add('vision', 'clip', 'CLIP 与图文对齐', 'contrastive embedding 文本编码器 对比 多模态 跨模态',
+  '图像与文本编码器把两种输入映射到共享空间。训练时让匹配图文的相似度相对其他配对更高。整图对应关系迁移到局部定位时，还需要保留空间信息。',
+  '从 CLIP 论文的对称对比损失，到 AIC 的视觉塔微调和 MedCLIPSeg 的概率适配，这个模型贯穿了我的分类与分割工作。',
+  '固定图像，替换提示模板，比较全局图文相似度与局部响应。进一步检查微调后未见类别和目标域的变化。',
+  ['clip-adaptation','medclipseg','open-vocab','svd','backbones']);
+add('applied', 'efficiency', '模型轻量化', 'compression 轻量化 知识蒸馏 速度 显存 推理 Pangu',
+  '轻量化需要明确节约的是训练显存、权重体积还是推理时间。LoRA 减少可训练参数，知识蒸馏可以把教师能力转移给较小的学生。两者需要用不同指标验证。',
+  '我在盘古气象项目中实际权衡过模型体积、评测速度和预测表现。视觉任务里，我还比较过 CLIP 骨干的冻结、低秩更新和全参数微调。',
+  '在固定硬件上分别报告参数总量、训练参数量、峰值显存、端到端延迟和任务性能。明确推理前是否已合并低秩权重。',
+  ['distillation','teacher','peft','realtime','training-systems']);
+add('applied', 'teacher', '知识蒸馏与自蒸馏', 'teacher student soft targets temperature KL 软标签 温度 自蒸馏',
+  '蒸馏让学生从教师的软目标或中间特征学习。分类时，温度系数控制概率的平滑程度。连续场预测也可直接比较教师与学生的输出。自蒸馏中，教师可以来自同一模型的历史版本。',
+  '我既学习过常规教师–学生蒸馏，也读过在当前策略生成样本上做自蒸馏的思路。它们分别联系到气象轻量化和近期的医学工具辅助研究。',
+  '先测学生仅用真值的基线，再引入教师目标。按教师正确与错误的样本分层检查收益，避免把教师误差一起学走。',
+  ['efficiency','distillation','tool-policy','robust-representation']);
+add('applied','world','世界模型与视觉动作','VLA JEPA LeWM Dreamer diffusion policy 强化学习',
+  '世界模型从当前观测和动作预测后续状态。预测可以发生在像素空间，也可以发生在潜在表征空间。视觉语言动作模型则把观测和指令映射为动作。',
+  '我从扩散策略、Dreamer 和 VLA 读到 JEPA、LeWM，关注过动作、潜变量与规划之间的关系。',
+  '分别检查一步预测、多步滚动误差和下游决策表现，观察视觉表征是否保留了任务需要的信息。',
+  ['generative','backbones','robust-representation']);
+add('applied','spatial','三维重建与空间智能','SfM MVS NeRF 3DGS 3D Gaussian Splatting',
+  'SfM 从多视图对应关系估计相机位姿和稀疏结构，MVS 利用多视图一致性恢复稠密几何。NeRF 与三维高斯则从场景表示出发合成新视角。',
+  '我的空间智能笔记从传统几何延伸到代价体、神经渲染和三维高斯，也单独记录了动态重建中的时序闪烁。',
+  '用留出的视角检查重建细节，沿平滑相机路径观察遮挡边缘和相邻帧的一致性。',
+  ['backbones','tracking','generative']);
+
+const $ = selector => document.querySelector(selector);
+const map = $('#map');
+const network = $('#network');
+const dialog = $('dialog');
+const detail = $('#detail');
+const search = $('input');
+const results = $('#results');
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+
+const icons = {
+  logo:'M12 12 5 5m7 7 7-8m-7 8 8 6m-8-6-8 7M8.5 12a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M17 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  search:'M17 17l5 5M2.5 10.5a8 8 0 1 0 16 0 8 8 0 1 0-16 0',
+  list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+  minus:'M5 12h14', plus:'M5 12h14M12 5v14',
+  fit:'M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5',
+  back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  medical:'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4z',
+  continual:'M8 4a9 9 0 0 1 13 8l-3-3m3 3 2-4M16 20a9 9 0 0 1-13-8l3 3m-3-3-2 4M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  segmentation:'M4 3h5m4 0h3m4 1v4m0 4v3m0 4v2h-4m-4 0H9m-4 0H3v-4m0-4v-3m0-4V4M7 11q1-4 5-4t5 5q0 3-4 5t-6-2z',
+  detection:'M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M11 12h2',
+  tracking:'M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 17h8a3 3 0 0 0 0-6H7a2.5 2.5 0 1 1 0-5h8',
+  robust:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 6 6M7 11l2 2 4-5',
+  efficiency:'M14 2 4 14h7l-1 8 10-13h-7z',
+  backbones:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5'
+};
+function icon(key) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',icons[key]);
+  svg.append(path);
+  return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(item=>item.prepend(icon(item.dataset.icon)));
+
+const palette = {
+  med: ['医学影像','#225cdc','#548bff'],
+  cl: ['持续学习','#7950c9','#a583ee'],
+  seg: ['目标分割','#008c85','#32b8ab'],
+  det: ['检测与跟踪','#b76112','#ee9a3e'],
+  cls: ['细粒度识别','#c64570','#ef7394'],
+  eff: ['轻量化','#287aab','#4fadd3'],
+  base: ['视觉表征','#536380','#8798ae']
+};
+function tint(el, key) {
+  const [,color,light] = palette[key];
+  el.style.setProperty('--color',color);
+  el.style.setProperty('--bright',light);
+  el.style.setProperty('--tint',color+'15');
+  el.style.setProperty('--shade',color+'28');
+}
+function create(tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent=text;
+  return el;
+}
+for (const [key,[label]] of Object.entries(palette)) {
+  const item = create('span',label);
+  tint(item,key);
+  item.prepend(create('i'));
+  $('.legend').append(item);
+}
+
+// Coordinates follow a 1400 × 760 artboard. The second layout fits portrait screens.
+const layout = [
+  ['medical','医学图像分割','med',686,337,49,38],
+  ['cross-site','跨医院持续分割','med',506,231,40,26],
+  ['few-shot','少样本学习','med',676,158,60,17],
+  ['tool-policy','工具辅助分割','med',816,53,79,7],
+  ['medclipseg','MedCLIPSeg','med',857,207,79,26],
+  ['pixellm','PixelLM','med',839,400,76,49],
+  ['svd','提示词子空间','med',513,103,39,7],
+  ['zero-shot','零样本泛化','med',517,418,33,51],
+  ['continual','持续学习','cl',329,211,17,19],
+  ['forgetting','灾难性遗忘','cl',132,100,14,6],
+  ['route-protection','SAME · 路由保护','cl',101,246],
+  ['dynamic-experts','动态专家 MoE','cl',324,44],
+  ['federated','联邦持续学习','cl',148,351,16,31],
+  ['segmentation','目标分割','seg',1047,288,84,37],
+  ['sam','SAM','seg',1044,103,89,16],
+  ['aerial-seg','航拍分割','seg',1250,175],
+  ['event-vision','事件流分割','seg',1279,346],
+  ['seg-metrics','Dice / IoU','seg',972,416],
+  ['detection','目标检测','det',1104,526,84,62],
+  ['detr','DETR','det',1264,489,89,77],
+  ['deformable','Deformable DETR','det',1246,653,78,93],
+  ['realtime','YOLO · RT-DETR','det',1052,691],
+  ['open-vocab','开放词汇检测','det',956,505],
+  ['tracking','目标跟踪','det',835,592,65,72],
+  ['association','轨迹关联','det',886,706,66,83],
+  ['reid','球员重识别','cls',730,686,43,90],
+  ['robust','细粒度识别','cls',643,559,43,62],
+  ['noise-labels','噪声标签','cls',452,652,19,87],
+  ['long-tail','长尾分布','cls',583,708,40,76],
+  ['efficiency','模型轻量化','eff',158,518,14,52],
+  ['teacher','知识蒸馏','eff',77,659,14,64],
+  ['distillation','盘古气象','eff',254,701,14,76],
+  ['peft','LoRA · 参数高效微调','eff',350,376,16,41],
+  ['backbones','视觉骨干','base',367,521],
+  ['clip','CLIP','base',490,536,59,54]
+];
+const positions = new Map();
+const topics = new Map([[overview.id,overview]]);
+for (const group of groups) {
+  topics.set(group.id, group);
+  for (const child of group.children) {
+    child.parent=group;
+    topics.set(child.id,child);
+  }
+}
+function link(id,label) {
+  const a = create('a',label || topics.get(id).title);
+  a.href='#'+id;
+  return a;
+}
+for (const [id,label,color,x,y,px,py] of layout) {
+  const el=link(id,label);
+  const hub=Object.hasOwn(icons,id);
+  const orb=create('span');
+  orb.className='orb';
+  if (hub) orb.append(icon(id));
+  el.replaceChildren(orb,create('strong',label));
+  el.className='node '+(hub?'hub':'small')+(id==='medical'?' main':'');
+  el.dataset.id=id;
+  el.title=topics.get(id).title;
+  tint(el,color);
+  positions.set(id,{el,color,x,y,px,py,hub});
+  network.append(el);
+}
+
+// Solid relationships anchor the clusters. Secondary links connect shared methods.
+const edges = [];
+function connect(id,ids,secondary=false) {
+  for (const next of ids.split(' ')) edges.push({a:id,b:next,secondary});
+}
+connect('medical','few-shot cross-site medclipseg pixellm zero-shot continual segmentation');
+connect('tool-policy','few-shot medclipseg');
+connect('continual','forgetting route-protection dynamic-experts federated cross-site peft');
+connect('route-protection','forgetting dynamic-experts');
+connect('svd','continual few-shot');
+connect('segmentation','sam aerial-seg event-vision seg-metrics pixellm medclipseg detection');
+connect('detection','detr realtime open-vocab tracking event-vision');
+connect('detr','deformable');
+connect('tracking','association reid');
+connect('robust','reid long-tail noise-labels clip');
+connect('efficiency','teacher distillation peft backbones');
+connect('teacher','distillation');
+connect('backbones','clip peft');
+connect('few-shot','cross-site medclipseg',true);
+connect('dynamic-experts','svd',true);
+connect('federated','cross-site',true);
+connect('medical','clip robust seg-metrics',true);
+connect('medclipseg','sam pixellm',true);
+connect('aerial-seg','event-vision',true);
+connect('zero-shot','clip cross-site',true);
+connect('robust','tracking peft',true);
+connect('backbones','noise-labels',true);
+connect('realtime','deformable',true);
+connect('association','reid',true);
+connect('seg-metrics','open-vocab',true);
+connect('clip','open-vocab',true);
+connect('continual','few-shot',true);
+connect('tracking','event-vision',true);
+
+let zoom=1, shiftX=0, shiftY=0, highlighted='';
+let portrait=false;
+function draw() {
+  const w=innerWidth, h=innerHeight;
+  const ratio=Math.min(2,devicePixelRatio || 1);
+  const width=Math.round(w*ratio), height=Math.round(h*ratio);
+  if (canvas.width!==width || canvas.height!==height) {
+    canvas.width=width;
+    canvas.height=height;
+  }
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+  const neighbors=new Set([highlighted]);
+  for (const {a,b,secondary} of edges) {
+    const start=positions.get(a), end=positions.get(b);
+    if (start.el.hidden || end.el.hidden) continue;
+    const focus=highlighted===a || highlighted===b;
+    if (focus) { neighbors.add(a); neighbors.add(b); }
+    ctx.lineWidth=focus?2:secondary?1.05:1.5;
+    ctx.globalAlpha = highlighted ? (focus ? .88 : .1) : (secondary ? .34 : .51);
+    ctx.setLineDash(secondary&&!focus?[4,5]:[]);
+    const {cx:x,cy:y}=start, {cx:u,cy:v}=end;
+    const gradient=ctx.createLinearGradient(x,y,u,v);
+    gradient.addColorStop(0,palette[start.color][1]);
+    gradient.addColorStop(1,palette[end.color][1]);
+    ctx.strokeStyle=gradient;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    const bend = secondary ? .10 : .052;
+    ctx.quadraticCurveTo((x+u)/2+(v-y)*bend,(y+v)/2-(u-x)*bend,u,v);
+    ctx.stroke();
+  }
+  for (const [id,{el}] of positions) {
+    el.classList.toggle('hot',id===highlighted);
+    el.classList.toggle('dim',Boolean(highlighted)&&!neighbors.has(id));
+  }
+}
+function render() {
+  const w=innerWidth, h=innerHeight;
+  portrait=w<825 || h>w*1.12;
+  const compact=portrait && (h<720 || w<360);
+  const top=portrait?72:80, bottom=portrait?63:72;
+  const usable=Math.max(h-top-bottom,portrait?425:410);
+  const available=Math.max(w,portrait?320:825);
+  const scale=Math.min(1.22,available/1400,usable/760);
+  const factor=Math.min(1.23,Math.sqrt(zoom));
+  for (const [id,p] of positions) {
+    const root=id==='medical';
+    p.el.hidden=portrait && (p.px===undefined ||
+      (compact && ['zero-shot','association','long-tail','federated','deformable','distillation','clip'].includes(id)));
+    if (p.el.hidden) continue;
+    if (id==='peft') p.el.querySelector('strong').textContent=portrait ? 'LoRA' : 'LoRA · 参数高效微调';
+    const x=portrait?p.px/100:p.x/1400;
+    const y=portrait?p.py/100:p.y/760;
+    p.cx=w/2+(x-.5)*available*zoom+shiftX;
+    p.cy=top+usable/2+(y-.5)*usable*zoom+shiftY;
+    const size=portrait?Math.min(1,w/450,usable/760):Math.max(.75,scale);
+    const radius=(root?39:p.hub?27:8)*size*factor;
+    const font=portrait?(root?16:p.hub?13:11):Math.max(12,(root?21:p.hub?17:14)*Math.max(.82,scale));
+    p.el.style.left=p.cx+'px';
+    p.el.style.top=p.cy+'px';
+    p.el.style.setProperty('--radius',radius+'px');
+    p.el.style.setProperty('--font',font*factor+'px');
+  }
+  $('#percent').textContent=Math.round(zoom*100)+'%';
+  $('#minus').disabled=zoom<=.6;
+  $('#plus').disabled=zoom>=2.8;
+  draw();
+}
+function focusNode(id) {
+  if (highlighted!==id) { highlighted=id; draw(); }
+}
+function fit() {
+  zoom=1;
+  shiftX=shiftY=0;
+  highlighted='';
+  render();
+}
+function magnify(value,x=innerWidth/2,y=innerHeight/2) {
+  const next=Math.min(2.8,Math.max(.6,value));
+  shiftX+=(x-innerWidth/2-shiftX)*(1-next/zoom);
+  shiftY+=(y-innerHeight/2-shiftY)*(1-next/zoom);
+  zoom=next;
+  render();
+}
+$('#fit').onclick=fit;
+$('#plus').onclick=()=>magnify(zoom*1.25);
+$('#minus').onclick=()=>magnify(zoom/1.25);
+window.addEventListener('resize',fit);
+map.addEventListener('wheel',event=>{
+  event.preventDefault();
+  magnify(zoom*Math.exp(-event.deltaY*.0014),event.clientX,event.clientY);
+},{passive:false});
+
+const pointers=new Map();
+let dragged=false;
+function distance() {
+  const [a,b]=pointers.values();
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+map.onpointerdown=event=>{
+  if (event.button!==0) return;
+  if (!pointers.size) dragged=false;
+  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if (pointers.size>1) dragged=true;
+};
+map.onpointermove=event=>{
+  const old=pointers.get(event.pointerId);
+  if (!old) {
+    if (event.pointerType==='mouse') focusNode(event.target.closest('.node')?.dataset.id || '');
+    return;
+  }
+  const x=event.clientX,y=event.clientY;
+  const dx=x-old.x,dy=y-old.y;
+  if (!dragged && Math.hypot(dx,dy)<5) return;
+  dragged=true;
+  map.setPointerCapture(event.pointerId);
+  map.classList.add('drag');
+  highlighted='';
+  const span=pointers.size===2?distance():0;
+  pointers.set(event.pointerId,{x,y});
+  if (span>0) {
+    const [a,b]=pointers.values();
+    magnify(zoom*distance()/span,(a.x+b.x)/2,(a.y+b.y)/2);
+  } else {
+    shiftX+=dx;
+    shiftY+=dy;
+    render();
+  }
+};
+function endMove(event) {
+  pointers.delete(event.pointerId);
+  if (!pointers.size) map.classList.remove('drag');
+}
+window.addEventListener('pointerup',endMove);
+window.addEventListener('pointercancel',endMove);
+map.onpointerleave=()=>focusNode('');
+network.onfocusin=event=>focusNode(event.target.dataset.id);
+network.onfocusout=()=>focusNode('');
+
+const categories = {
+  medical:'医学影像', continual:'持续学习', robust:'细粒度识别',
+  transfer:'迁移与泛化', vision:'计算机视觉', applied:'模型效率与其他方向',
+  workflow:'实验与复现', federated:'联邦学习阅读'
+};
+const developing=new Set(['tool-policy','few-shot','cross-site']);
+const extensions=new Set(['tracking','association']);
+const notes=new Set(['lemon','svd','orthogonal','sam','detr','deformable','realtime','open-vocab','world','spatial']);
+const bridges={
+  medical:['cross-site','few-shot','medclipseg','pixellm','segmentation','continual'],
+  continual:['cross-site','route-protection','dynamic-experts','orthogonal','forgetting'],
+  robust:['clip','reid','noise-labels','long-tail','clip-adaptation'],
+  reid:['tracking','association','robust'],
+  distillation:['efficiency','teacher'],
+  'event-vision':['detection','tracking','segmentation'],
+  peft:['orthogonal','efficiency','few-shot'],
+  'route-protection':['svd','orthogonal'],
+  'vision-language':['medclipseg','pixellm','sam']
+};
+function addLinks(heading,ids) {
+  if (!ids.length) return;
+  const links=create('div');
+  links.className='links';
+  for (const id of ids) links.append(link(id));
+  detail.append(create('h2',heading),links);
+}
+function show(id) {
+  const topic=topics.get(id);
+  results.hidden=true;
+  if (!topic) {
+    if (dialog.open) dialog.close();
+    focusNode('');
+    document.title='我的科研知识地图';
+    return;
+  }
+  const branch=topic.parent?.id || id;
+  tint(dialog,positions.get(id)?.color || positions.get(branch)?.color || 'base');
+  $('#section').textContent=developing.has(id)?'研究设想':extensions.has(id)?'延伸学习':notes.has(id)?'阅读笔记':categories[branch] || '研究总览';
+  const title=create('h1',topic.title);
+  title.id='title';
+  document.title=topic.title+' · 我的科研知识地图';
+  detail.replaceChildren(title,create('p',topic.concept),create('h2','研究与学习记录'),create('p',topic.evidence),
+    create('h2',id==='overview'?'阅读路径':'实验思路'),create('p',topic.experiment));
+  const linked=new Set([...(bridges[id] || []),...topic.related]);
+  for (const edge of edges) {
+    if (edge.a===id) linked.add(edge.b);
+    if (edge.b===id) linked.add(edge.a);
+  }
+  addLinks('相关知识',[...linked]);
+  const more=(topic.children || []).map(child=>child.id).filter(child=>!linked.has(child));
+  addLinks('更多专题',more);
+  $('#back').hidden=!history.state?.fromTopic;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+  $('#close').focus({preventScroll:true});
+  focusNode(positions.has(id)?id:branch);
+}
+function openTopic(id) {
+  if (!topics.has(id)) return;
+  if (location.hash!=='#'+id) history.pushState({fromTopic:dialog.open},'','#'+id);
+  show(id);
+}
+function closeTopic() {
+  history.pushState(null,'',location.href.split('#')[0]);
+  show('');
+}
+$('#back').onclick=()=>history.back();
+$('#close').onclick=closeTopic;
+dialog.oncancel=event=>{event.preventDefault();closeTopic()};
+dialog.onclick=event=>{
+  if (event.target!==dialog) return;
+  const box=dialog.getBoundingClientRect();
+  if (event.clientX<box.left || event.clientY<box.top || event.clientX>box.right || event.clientY>box.bottom) closeTopic();
+};
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+function normalize(s) {
+  return s.normalize('NFKC').toLowerCase().replace(/[ ._+·/–-]/g,'');
+}
+function listTopics(all=false) {
+  const query=normalize(search.value);
+  results.replaceChildren();
+  if (all) {
     for (const group of groups) {
-      topics.set(group.id, group);
-      for (const child of group.children) {
-        child.parent = group;
-        topics.set(child.id, child);
-      }
+      const section=create('section');
+      const heading=create('h3');
+      heading.append(link(group.id,categories[group.id]));
+      section.append(heading);
+      for (const child of group.children) section.append(link(child.id));
+      results.append(section);
     }
-
-    function element(tag, text, className) {
-      const item = document.createElement(tag);
-      if (text) item.textContent = text;
-      if (className) item.className = className;
-      return item;
+  } else if (query) {
+    const matches=[];
+    for (const t of topics.values()) {
+      const terms=[t.title, positions.get(t.id)?.el.textContent || '',t.keywords || '',t.concept,t.evidence,t.experiment];
+      const rank=terms.findIndex(term=>normalize(term).includes(query));
+      if (rank>=0) matches.push({t,rank});
     }
-
-    function topicLink(topic, text, className) {
-      const anchor = element('a', text, className);
-      anchor.href = '#' + topic.id;
-      anchor.dataset.topic = topic.id;
-      return anchor;
+    matches.sort((a,b)=>a.rank-b.rank);
+    for (const {t} of matches) {
+      const a=link(t.id);
+      a.append(create('small',categories[t.parent?.id || t.id] || '总览'));
+      results.append(a);
     }
-
-    function arrow(symbol) {
-      const mark = element('span', symbol, 'node-arrow');
-      mark.setAttribute('aria-hidden', 'true');
-      return mark;
-    }
-
-    function graphNode(topic, position) {
-      const isRoot = topic === overview;
-      const side = position < 4 ? 'left' : 'right';
-      const anchor = topicLink(topic, '', isRoot ? 'node root' : 'node ' + side);
-      if (!isRoot) {
-        const row = position % 4;
-        anchor.style.setProperty('--anchor-y', (14 + row * 24) + '%');
-        anchor.style.setProperty('--mobile-y', (31 + row * 19) + '%');
-        anchor.style.setProperty('--accent', topic.color);
-      }
-      const copy = element('span', '', 'node-copy');
-      copy.append(
-        element('span', topic.label, 'node-title'),
-        element('span', isRoot ? '研究总览' : stages[topic.stage], 'node-stage')
-      );
-      anchor.append(copy, arrow('↗'));
-      return anchor;
-    }
-
-    function drawConnections() {
-      const bounds = graph.getBoundingClientRect();
-      const scale = window.devicePixelRatio || 1;
-      canvas.width = Math.round(bounds.width * scale);
-      canvas.height = Math.round(bounds.height * scale);
-      drawing.setTransform(scale, 0, 0, scale, 0, 0);
-      const root = nodes.get(overview.id).getBoundingClientRect();
-      const selected = current.parent || current;
-      const rootX = (root.left + root.width / 2) - bounds.left;
-      const rootY = (root.top + root.height / 2) - bounds.top;
-
-      for (const [position, group] of groups.entries()) {
-        const branch = nodes.get(group.id).getBoundingClientRect();
-        const left = position < 4;
-        const tipX = (left ? branch.right : branch.left) - bounds.left;
-        const tipY = (branch.top + branch.height / 2) - bounds.top;
-        drawing.beginPath();
-        if (mobile.matches) {
-          drawing.moveTo(rootX, root.bottom - bounds.top);
-          drawing.lineTo(rootX, tipY);
-          drawing.lineTo(tipX, tipY);
-        } else {
-          const start = (left ? root.left : root.right) - bounds.left;
-          const bend = start + (tipX - start) * .56;
-          drawing.moveTo(start, rootY);
-          drawing.bezierCurveTo(bend, rootY, bend, tipY, tipX, tipY);
-        }
-        drawing.strokeStyle = group.color;
-        drawing.globalAlpha = group === selected ? .92 : .44;
-        drawing.lineWidth = group === selected ? 2.5 : 1.45;
-        drawing.stroke();
-        drawing.beginPath();
-        drawing.arc(tipX, tipY, group === selected ? 3.6 : 2.5, 0, Math.PI * 2);
-        drawing.fillStyle = group.color;
-        drawing.fill();
-      }
-      drawing.globalAlpha = 1;
-    }
-
-    function updateIndicator(topic) {
-      const branch = (topic.parent || topic).id;
-      for (const [id, node] of nodes) {
-        node.toggleAttribute('data-current', branch === id);
-      }
-      for (const link of document.querySelectorAll('a[data-topic]')) {
-        if (link.dataset.topic === topic.id) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    }
-
-    function textSection(heading, description) {
-      const section = element('section', '', 'topic-section');
-      section.append(element('h3', heading), element('p', description));
-      return section;
-    }
-
-    function linksSection(heading, entries) {
-      const section = element('section', '', 'reference-links');
-      const links = element('div', '', 'topic-links');
-      for (const entry of entries) links.append(topicLink(entry, entry.title));
-      section.append(element('h3', heading), links);
-      return section;
-    }
-
-    function displayTopic(topic, move) {
-      current = topic;
-      const group = topic.parent || topic;
-      const path = topic === overview ? ['总览'] : [topicLink(overview, '总览'), '›'];
-      if (topic.parent) path.push(topicLink(group, group.title), '›');
-      if (topic !== overview) path.push(stages[group.stage]);
-      breadcrumbs.replaceChildren(...path);
-      title.textContent = topic.title;
-      title.dataset.topic = topic.id;
-      reader.style.setProperty('--reader-accent', group.color || '#244737');
-      document.title = topic === overview ? '我的科研知识地图' : topic.title + '｜我的科研知识地图';
-
-      const sections = [
-        textSection(topic === overview ? '研究主线' : '概念与机制', topic.concept),
-        textSection('在我的研究中', topic.evidence),
-        textSection(topic === overview ? '从哪里开始' : '实验与评测思路', topic.experiment)
-      ];
-      if (topic.children) sections.push(linksSection('子专题', topic.children));
-      sections.push(linksSection('相关知识', topic.related.map(id => topics.get(id))));
-      detail.replaceChildren(...sections);
-
-      updateIndicator(topic);
-      drawConnections();
-      if (move) {
-        title.focus({ preventScroll: true });
-        const position = title.getBoundingClientRect();
-        if (position.top < 15 || position.bottom > innerHeight - 32) {
-          reader.scrollIntoView({ block: 'start' });
-        }
-      }
-    }
-
-    function renderIndex() {
-      for (const group of groups) {
-        const card = element('section', '', 'index-card');
-        card.style.setProperty('--accent', group.color);
-        const heading = element('h3');
-        const headingLink = topicLink(group, '');
-        headingLink.append(element('span', group.title), arrow('↗'));
-        heading.append(headingLink);
-        const list = element('ul');
-        for (const child of group.children) {
-          const entry = element('li');
-          entry.append(topicLink(child, child.title));
-          list.append(entry);
-        }
-        card.append(heading, list);
-        index.append(card);
-      }
-    }
-
-    function normalize(value) {
-      return value.normalize('NFKC').toLowerCase().replace(/[-_/.＋+–]+/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function hideSearch() {
-      results.hidden = true;
-    }
-
-    function showSearch() {
-      const query = normalize(search.value);
-      if (!query) {
-        hideSearch();
-        searchStatus.textContent = '';
-        return;
-      }
-      const tokens = query.split(' ');
-      const matches = [];
-      for (const topic of topics.values()) {
-        if (topic === overview) continue;
-        const name = normalize(topic.title);
-        const keywords = normalize(topic.keywords || '');
-        const text = normalize(topic.concept);
-        if (tokens.every(word => [name, keywords, text].some(value => value.includes(word)))) {
-          const score = Number(name === query) * 40
-            + Number(name.includes(query)) * 20
-            + Number(keywords.includes(query)) * 10;
-          matches.push({ topic, score });
-        }
-      }
-      matches.sort((a, b) => b.score - a.score);
-
-      results.replaceChildren();
-      if (!matches.length) {
-        results.append(element('p', '没有找到相关专题。可以试试更短的中文或英文关键词。'));
-      } else {
-        for (const { topic } of matches.slice(0, 12)) {
-          const link = topicLink(topic, '');
-          const caption = topic.parent ? topic.parent.title : stages[topic.stage];
-          link.append(element('span', topic.title), element('small', caption));
-          results.append(link);
-        }
-        if (matches.length > 12) results.append(element('p', '还有 ' + (matches.length - 12) + ' 条结果，可以缩小搜索范围。'));
-      }
-      results.hidden = false;
-      searchStatus.textContent = '找到 ' + matches.length + ' 个专题';
-    }
-
-    function syncRoute(move) {
-      const id = location.hash.slice(1);
-      if (id === 'index' || id === 'knowledge-map') return;
-      displayTopic(topics.get(id) || overview, move && topics.has(id));
-    }
-
-    for (const [position, topic] of [overview, ...groups].entries()) {
-      const node = graphNode(topic, position - 1);
-      nodes.set(topic.id, node);
-      graph.append(node);
-    }
-    renderIndex();
-    document.querySelector('#map-summary').textContent =
-      groups.length + ' 条分支 · ' + (topics.size - groups.length - 1) + ' 个专题';
-
-    document.addEventListener('click', event => {
-      if (!event.target.closest('.search')) hideSearch();
-      const anchor = event.target.closest('a[data-topic]');
-      if (!anchor || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const topic = topics.get(anchor.dataset.topic);
-      if (!topic) return;
+    if (!matches.length) results.append(create('p','没有找到相关知识点'));
+  }
+  results.hidden=!results.children.length;
+  results.scrollTop=0;
+  results.dataset.mode=all?'all':'search';
+}
+$('#catalogue').onclick=()=>{
+  if (!results.hidden && results.dataset.mode==='all') results.hidden=true;
+  else listTopics(true);
+};
+search.oninput=()=>listTopics();
+search.onfocus=()=>listTopics();
+document.addEventListener('keydown',event=>{
+  if (dialog.open || event.isComposing) return;
+  if (event.key==='Escape') {
+    results.hidden=true;
+    search.blur();
+  } else if (event.key==='/' && event.target!==search) {
+    event.preventDefault();
+    search.focus();
+  } else if (event.target===search && !results.hidden) {
+    const first=results.querySelector('a');
+    if (event.key==='Enter') first?.click();
+    if (event.key==='ArrowDown') {
       event.preventDefault();
-      hideSearch();
-      const nextHash = '#' + topic.id;
-      if (location.hash !== nextHash) history.pushState(null, '', nextHash);
-      displayTopic(topic, anchor.closest('.brand') === null);
-      if (anchor.closest('.brand')) window.scrollTo({ top: 0 });
-    });
+      first?.focus();
+    }
+  }
+});
+document.addEventListener('click',event=>{
+  if (!event.target.closest('.actions')) results.hidden=true;
+  const a=event.target.closest('a');
+  if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (dragged && event.detail && network.contains(a)) return;
+  openTopic(a.hash.slice(1));
+});
+render();
+show(location.hash.slice(1));
 
-    search.addEventListener('input', showSearch);
-    search.addEventListener('focus', showSearch);
-    document.querySelector('.search').addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        const inResults = results.contains(document.activeElement);
-        if (inResults) search.focus();
-        hideSearch();
-      }
-      if (event.key === 'ArrowDown' && event.target === search && !results.hidden) {
-        const first = results.querySelector('a');
-        if (first) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    });
-
-    window.addEventListener('hashchange', () => syncRoute(true));
-    new ResizeObserver(drawConnections).observe(graph);
-    mobile.addEventListener('change', drawConnections);
-    displayTopic(overview, false);
-    syncRoute(false);
-  </script>
+</script>
 </body>
 </html>
